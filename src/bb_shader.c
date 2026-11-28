@@ -86,7 +86,7 @@ static usize bb_string_find_sub(const char* str, const char* sub)
  *
  * If the returned object is 0, the shaders could not be loaded
  */
-gl_object bb_shader_create(const char* shader_file)
+gl_object bb_shader_load(const char* shader_file)
 {
     char* shader_source = bb_file_load(shader_file);
     if (shader_source == NULL)

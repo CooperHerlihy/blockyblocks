@@ -13,8 +13,8 @@ uniform mat4 u_model;
 
 void main()
 {
-    gl_Position = u_proj * u_view * u_model * vec4(vert_pos, 1.0);
     frag_uv = vert_uv;
+    gl_Position = u_proj * u_view * u_model * vec4(vert_pos, 1.0);
 }
 
 end_vertex_shader
@@ -26,11 +26,11 @@ in vec2 frag_uv;
 
 layout (location = 0) out vec4 outColor;
 
-uniform sampler2D uTex;
+uniform sampler2D u_tex;
 
 void main()
 {
-    outColor = texture(uTex, frag_uv);
+    outColor = texture(u_tex, frag_uv);
 }
 
 end_fragment_shader

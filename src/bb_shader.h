@@ -3,6 +3,6 @@
 
 #include "bb.h"
 
-gl_object bb_shader_create(const char* shader_file);
+gl_object bb_shader_load(const char* shader_file);
 
 #endif // BB_SHADER_H
