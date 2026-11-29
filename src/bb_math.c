@@ -486,8 +486,8 @@ f32 bb_noise_perlin2(u32 seed, vec2 pos, u32 tiling)
 
     vec2 floor = {floorf(pos.x), floorf(pos.y)};
     vec2 ceil = {
-        (u32)floor.x + 1.0f == tiling ? 0.0f : floor.x + 1.0f,
-        (u32)floor.y + 1.0f == tiling ? 0.0f : floor.y + 1.0f
+        (u32)floor.x + 1 == tiling ? 0.0f : floor.x + 1.0f,
+        (u32)floor.y + 1 == tiling ? 0.0f : floor.y + 1.0f
     };
 
     return bb_lerp_smooth_quintic(
@@ -525,9 +525,9 @@ f32 bb_noise_perlin3(u32 seed, vec3 pos, u32 tiling)
 
     vec3 floor = {floorf(pos.x), floorf(pos.y), floorf(pos.z)};
     vec3 ceil = {
-        (u32)floor.x + 1.0f == tiling ? 0.0f : floor.x + 1.0f,
-        (u32)floor.y + 1.0f == tiling ? 0.0f : floor.y + 1.0f,
-        (u32)floor.z + 1.0f == tiling ? 0.0f : floor.z + 1.0f,
+        (u32)floor.x + 1 == tiling ? 0.0f : floor.x + 1.0f,
+        (u32)floor.y + 1 == tiling ? 0.0f : floor.y + 1.0f,
+        (u32)floor.z + 1 == tiling ? 0.0f : floor.z + 1.0f,
     };
 
     return bb_lerp_smooth_quintic(

@@ -38,8 +38,8 @@ void bb_input_update(void)
             break;
         case SDL_EVENT_WINDOW_RESIZED:
             window_resized = true;
-            window_width = event.window.data1;
-            window_height = event.window.data2;
+            window_width = (u32)event.window.data1;
+            window_height = (u32)event.window.data2;
             break;
         case SDL_EVENT_MOUSE_MOTION:
             mouse_pos = (vec2){event.motion.x, event.motion.y};

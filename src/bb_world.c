@@ -1,6 +1,7 @@
 #include "bb_world.h"
 
-#define STB_IMAGE_IMPLEMENTATION
+#include <math.h>
+
 #include "stb_image.h"
 
 struct bb_block* bb_world_get(struct bb_world* world, i32 x, i32 y, i32 z)
@@ -13,7 +14,7 @@ struct bb_block* bb_world_get(struct bb_world* world, i32 x, i32 y, i32 z)
         z < 0 || z >= (i32)world->depth * bb_chunk_depth)
         return NULL;
 
-    return &world->chunk_data[z / bb_chunk_width * world->width + x / bb_chunk_width].blocks[y][z % bb_chunk_width][x % bb_chunk_width];
+    return &world->chunk_data[z / bb_chunk_width * (i32)world->width + x / bb_chunk_width].blocks[y][z % bb_chunk_width][x % bb_chunk_width];
 }
 
 struct bb_chunk_vertex {
@@ -167,7 +168,7 @@ static void bb_chunk_mesh_generate(struct bb_world* world, usize chunk_x, usize 
 
     glGenBuffers(1, &mesh->vertex_buffer);
     glBindBuffer(GL_ARRAY_BUFFER, mesh->vertex_buffer);
-    glBufferData(GL_ARRAY_BUFFER, mesh_data.vertex_count * sizeof(*mesh_data.vertices), mesh_data.vertices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(mesh_data.vertex_count * sizeof(*mesh_data.vertices)), mesh_data.vertices, GL_STATIC_DRAW);
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(struct bb_chunk_vertex), (void*)offsetof(struct bb_chunk_vertex, pos));
     glEnableVertexAttribArray(0);
@@ -176,7 +177,7 @@ static void bb_chunk_mesh_generate(struct bb_world* world, usize chunk_x, usize 
 
     glGenBuffers(1, &mesh->index_buffer);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->index_buffer);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh_data.index_count * sizeof(*mesh_data.indices), mesh_data.indices, GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)(mesh_data.index_count * sizeof(*mesh_data.indices)), mesh_data.indices, GL_STATIC_DRAW);
 
     mesh->index_count = (u32)mesh_data.index_count;
 
@@ -270,6 +271,8 @@ void bb_world_destroy(struct bb_world* world)
             bb_chunk_mesh_destroy(world, world_x, world_z);
         }
     }
+    free(world->chunk_meshes);
+    free(world->chunk_data);
 }
 
 void bb_world_update(struct bb_world* world, i32 x, i32 y, i32 z)
@@ -282,29 +285,29 @@ void bb_world_update(struct bb_world* world, i32 x, i32 y, i32 z)
         z < 0 || z >= (i32)world->depth * bb_chunk_depth)
         return;
 
-    i32 chunk_x = x / bb_chunk_width;
-    i32 chunk_z = z / bb_chunk_depth;
-    i32 block_x = x % bb_chunk_width;
-    i32 block_z = z % bb_chunk_depth;
+    usize chunk_x = (usize)x / bb_chunk_width;
+    usize chunk_z = (usize)z / bb_chunk_depth;
+    usize block_x = (usize)x % bb_chunk_width;
+    usize block_z = (usize)z % bb_chunk_depth;
 
     bb_chunk_mesh_destroy(world, chunk_x, chunk_z);
     if (block_x == 0 && chunk_x > 0)
         bb_chunk_mesh_destroy(world, chunk_x - 1, chunk_z);
-    if (block_x == bb_chunk_width - 1 && chunk_x < (i32)world->width - 1)
+    if (block_x == bb_chunk_width - 1 && chunk_x < world->width - 1)
         bb_chunk_mesh_destroy(world, chunk_x + 1, chunk_z);
     if (block_z == 0 && chunk_z > 0)
         bb_chunk_mesh_destroy(world, chunk_x, chunk_z - 1);
-    if (block_z == bb_chunk_depth - 1 && chunk_z < (i32)world->depth - 1)
+    if (block_z == bb_chunk_depth - 1 && chunk_z < world->depth - 1)
         bb_chunk_mesh_destroy(world, chunk_x, chunk_z + 1);
 
     bb_chunk_mesh_generate(world, chunk_x, chunk_z);
     if (block_x == 0 && chunk_x > 0)
         bb_chunk_mesh_generate(world, chunk_x - 1, chunk_z);
-    if (block_x == bb_chunk_width - 1 && chunk_x < (i32)world->width - 1)
+    if (block_x == bb_chunk_width - 1 && chunk_x < world->width - 1)
         bb_chunk_mesh_generate(world, chunk_x + 1, chunk_z);
     if (block_z == 0 && chunk_z > 0)
         bb_chunk_mesh_generate(world, chunk_x, chunk_z - 1);
-    if (block_z == bb_chunk_depth - 1 && chunk_z < (i32)world->depth - 1)
+    if (block_z == bb_chunk_depth - 1 && chunk_z < world->depth - 1)
         bb_chunk_mesh_generate(world, chunk_x, chunk_z + 1);
 }
 
@@ -328,13 +331,13 @@ bool bb_world_raycast(struct bb_world* world, struct bb_ray ray, struct bb_world
     i32 y_sign = (i32)(ray.dir.y > 0) - (i32)(ray.dir.y < 0);
     i32 z_sign = (i32)(ray.dir.z > 0) - (i32)(ray.dir.z < 0);
 
-    f32 x_t = x_sign > 0 ? ((x + 1) - ray.pos.x) / ray.dir.x : x_sign < 0 ? (x - ray.pos.x) / ray.dir.x : INFINITY;
-    f32 y_t = y_sign > 0 ? ((y + 1) - ray.pos.y) / ray.dir.y : y_sign < 0 ? (y - ray.pos.y) / ray.dir.y : INFINITY;
-    f32 z_t = z_sign > 0 ? ((z + 1) - ray.pos.z) / ray.dir.z : z_sign < 0 ? (z - ray.pos.z) / ray.dir.z : INFINITY;
+    f32 x_t = x_sign > 0 ? ((f32)(x + 1) - ray.pos.x) / ray.dir.x : x_sign < 0 ? ((f32)x - ray.pos.x) / ray.dir.x : INFINITY;
+    f32 y_t = y_sign > 0 ? ((f32)(y + 1) - ray.pos.y) / ray.dir.y : y_sign < 0 ? ((f32)y - ray.pos.y) / ray.dir.y : INFINITY;
+    f32 z_t = z_sign > 0 ? ((f32)(z + 1) - ray.pos.z) / ray.dir.z : z_sign < 0 ? ((f32)z - ray.pos.z) / ray.dir.z : INFINITY;
 
-    f32 x_d = x_sign / ray.dir.x;
-    f32 y_d = y_sign / ray.dir.y;
-    f32 z_d = z_sign / ray.dir.z;
+    f32 x_d = (f32)x_sign / ray.dir.x;
+    f32 y_d = (f32)y_sign / ray.dir.y;
+    f32 z_d = (f32)z_sign / ray.dir.z;
 
     for (usize i = 0; i < 100; ++i)
     {

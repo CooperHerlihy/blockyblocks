@@ -11,7 +11,7 @@
 #define noise_w 16
 #define noise_h 16
 
-static gl_object bb_noise_tex()
+static gl_object bb_noise_tex(void)
 {
     struct color {
         u8 r, g, b, a;
@@ -23,7 +23,7 @@ static gl_object bb_noise_tex()
         for (u32 x = 0; x < noise_w; ++x)
         {
             // stone texture
-            u8 p = 128.0f + 64.0f * bb_noise_perlin2(42, (vec2){(f32)x / (noise_w / 4.0f), (f32)y / (noise_h / 4.0f)}, 0);
+            u8 p = (u8)(128.0f + 64.0f * bb_noise_perlin2(42, (vec2){(f32)x / (noise_w / 4.0f), (f32)y / (noise_h / 4.0f)}, 4));
 
             pixels[y * noise_w + x] = *(u32*)&(struct color){p, p, p, 255};
         }
@@ -260,7 +260,7 @@ int main(void)
         print_timer += bb_delta_time();
         if (print_timer > 1.0f)
         {
-            printf("Frame time: %fms\n", print_timer / frame_count * 1.e3f);
+            printf("Frame time: %fms\n", print_timer / (f32)frame_count * 1.e3f);
             print_timer = 0.0f;
         }
 
@@ -270,7 +270,7 @@ int main(void)
         if (bb_window_resized())
         {
             proj = bb_mat4_perspective((f32)bb_window_width() / (f32)bb_window_height(), 3.14f / 2.0f, 0.1f, 100.0f);
-            glViewport(0, 0, bb_window_width(), bb_window_height());
+            glViewport(0, 0, (GLint)bb_window_width(), (GLint)bb_window_height());
         }
 
         if (bb_mouse_delta().x != 0.0f || bb_mouse_delta().y != 0.0f)
@@ -351,7 +351,7 @@ int main(void)
                 struct bb_mesh* chunk_mesh = &world.chunk_meshes[world_z * world.width + world_x];
 
                 glBindVertexArray(chunk_mesh->vertex_array);
-                glDrawElements(GL_TRIANGLES, chunk_mesh->index_count, GL_UNSIGNED_INT, NULL);
+                glDrawElements(GL_TRIANGLES, (GLint)chunk_mesh->index_count, GL_UNSIGNED_INT, NULL);
             }
         }
 
@@ -367,7 +367,7 @@ int main(void)
             glUniformMatrix4fv(glGetUniformLocation(outline_shader, "u_model"), 1, false, (f32*)&model);
 
             glBindVertexArray(outline.vertex_array);
-            glDrawElements(GL_TRIANGLES, outline.index_count, GL_UNSIGNED_INT, NULL);
+            glDrawElements(GL_TRIANGLES, (GLint)outline.index_count, GL_UNSIGNED_INT, NULL);
         }
 
         {
@@ -377,7 +377,7 @@ int main(void)
             glUniform1f(glGetUniformLocation(crosshair_shader, "u_aspect"), (f32)bb_window_width() / (f32)bb_window_height());
 
             glBindVertexArray(crosshair.vertex_array);
-            glDrawElements(GL_TRIANGLES, crosshair.index_count, GL_UNSIGNED_INT, NULL);
+            glDrawElements(GL_TRIANGLES, (GLint)crosshair.index_count, GL_UNSIGNED_INT, NULL);
         }
 
         {
