@@ -17,7 +17,6 @@ find_package(SDL3 CONFIG REQUIRED)
 add_executable(blockyblocks
     src/bb_stb.c
     src/bb_math.c
-    src/bb_input.c
     src/bb_world.c
     src/bb_shader.c
     src/bb_main.c)
