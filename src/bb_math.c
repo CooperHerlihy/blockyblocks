@@ -462,7 +462,7 @@ vec3 bb_noise_vec3(u32 seed, vec3 pos)
     return (vec3){r * cosf(t), r * sinf(t), z};
 }
 
-f32 bb_noise_perlin(u32 seed, f32 pos, u32 tiling)
+f32 bb_noise_perlin1(u32 seed, f32 pos, u32 tiling)
 {
     if (tiling != 0)
         pos = fmodf(pos, (f32)tiling);
@@ -578,3 +578,44 @@ f32 bb_noise_perlin3(u32 seed, vec3 pos, u32 tiling)
         pos.z - floor.z);
 }
 
+f32 bb_noise_perlin_fractal1(u32 seed, f32 pos, u32 octaves, u32 tiling)
+{
+    f32 ret = 0.0f;
+    f32 factor = 1.0f;
+    for (u32 i = 0; i < octaves; ++i)
+    {
+        ret += factor * bb_noise_perlin1(seed, pos, tiling);
+        factor *= 0.5f;
+        pos *= 2.0f;
+        tiling *= 2;
+    }
+    return ret;
+}
+
+f32 bb_noise_perlin_fractal2(u32 seed, vec2 pos, u32 octaves, u32 tiling)
+{
+    f32 ret = 0.0f;
+    f32 factor = 1.0f;
+    for (u32 i = 0; i < octaves; ++i)
+    {
+        ret += factor * bb_noise_perlin2(seed, pos, tiling);
+        factor *= 0.5f;
+        pos = bb_vec2_mul(pos, 2.0f);
+        tiling *= 2;
+    }
+    return ret;
+}
+
+f32 bb_noise_perlin_fractal3(u32 seed, vec3 pos, u32 octaves, u32 tiling)
+{
+    f32 ret = 0.0f;
+    f32 factor = 1.0f;
+    for (u32 i = 0; i < octaves; ++i)
+    {
+        ret += factor * bb_noise_perlin3(seed, pos, tiling);
+        factor *= 0.5f;
+        pos = bb_vec3_mul(pos, 2.0f);
+        tiling *= 2;
+    }
+    return ret;
+}

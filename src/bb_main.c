@@ -8,24 +8,24 @@
 #include <stdio.h>
 #include <stddef.h>
 
-#define noise_w 256
-#define noise_h 256
+#define noise_w 16
+#define noise_h 16
 
 static gl_object bb_noise_tex()
 {
-    u32 pixels[noise_w][noise_h];
+    struct color {
+        u8 r, g, b, a;
+    };
+
+    u32* pixels = malloc(noise_w * noise_h * sizeof(*pixels));
     for (u32 y = 0; y < noise_h; ++y)
     {
         for (u32 x = 0; x < noise_w; ++x)
         {
-            struct color {
-                u8 r, g, b, a;
-            };
-            // u8 p = (u8)bb_noise2(0, x, y);
-            // u8 p = 128.0f + 128.0f * bb_noise_perlin(42, (f32)x / (noise_w / 8.0f), 0);
-            u8 p = 128.0f + 128.0f * bb_noise_perlin2(42, (vec2){(f32)x / (noise_w / 8.0f), (f32)y / (noise_h / 8.0f)}, 0);
-            // u8 p = 128.0f + 128.0f * bb_noise_perlin3(43, (vec3){(f32)x / (noise_w / 8.0f), 1.0f, (f32)y / (noise_h / 8.0f)}, 0);
-            pixels[y][x] = *(u32*)&(struct color){p, p, p, 255};
+            // stone texture
+            u8 p = 128.0f + 64.0f * bb_noise_perlin2(42, (vec2){(f32)x / (noise_w / 4.0f), (f32)y / (noise_h / 4.0f)}, 0);
+
+            pixels[y * noise_w + x] = *(u32*)&(struct color){p, p, p, 255};
         }
     }
 
@@ -35,6 +35,8 @@ static gl_object bb_noise_tex()
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, noise_w, noise_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+    free(pixels);
     return tex;
 }
 

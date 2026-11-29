@@ -235,16 +235,24 @@ u32 bb_noise2(u32 seed, u32 x, u32 y);
 u32 bb_noise3(u32 seed, u32 x, u32 y, u32 z);
 u32 bb_noise4(u32 seed, u32 x, u32 y, u32 z, u32 w);
 
-f32 bb_noise_norm(u32 seed, f32 pos); // range 0.0-1.0
-f32 bb_noise_norm2(u32 seed, vec2 pos); // range 0.0-1.0
-f32 bb_noise_norm3(u32 seed, vec3 pos); // range 0.0-1.0
-f32 bb_noise_norm4(u32 seed, vec4 pos); // range 0.0-1.0
+// range 0.0-1.0
+f32 bb_noise_norm(u32 seed, f32 pos);
+f32 bb_noise_norm2(u32 seed, vec2 pos);
+f32 bb_noise_norm3(u32 seed, vec3 pos);
+f32 bb_noise_norm4(u32 seed, vec4 pos);
 
-f32 bb_noise_vec1(u32 seed, f32 pos); // a 1D unit vector
-vec2 bb_noise_vec2(u32 seed, vec2 pos); // a 2D unit vector
+// N-dimensional unit vector
+f32 bb_noise_vec1(u32 seed, f32 pos);
+vec2 bb_noise_vec2(u32 seed, vec2 pos);
+vec3 bb_noise_vec3(u32 seed, vec3 pos);
 
-f32 bb_noise_perlin(u32 seed, f32 pos, u32 tiling); // 0 disables tiling
-f32 bb_noise_perlin2(u32 seed, vec2 pos, u32 tiling); // 0 disables tiling
-f32 bb_noise_perlin3(u32 seed, vec3 pos, u32 tiling); // 0 disables tiling
+// tiling = 0 disables tiling
+f32 bb_noise_perlin1(u32 seed, f32 pos, u32 tiling);
+f32 bb_noise_perlin2(u32 seed, vec2 pos, u32 tiling);
+f32 bb_noise_perlin3(u32 seed, vec3 pos, u32 tiling);
+
+f32 bb_noise_perlin_fractal1(u32 seed, f32 pos, u32 octaves, u32 tiling);
+f32 bb_noise_perlin_fractal2(u32 seed, vec2 pos, u32 octaves, u32 tiling);
+f32 bb_noise_perlin_fractal3(u32 seed, vec3 pos, u32 octaves, u32 tiling);
 
 #endif // BB_MATH_H
