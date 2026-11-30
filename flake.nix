@@ -22,22 +22,24 @@
                     valgrind
 
                     (writeShellScriptBin "debug" ''
-                        cmake -G Ninja -B build \
-                        && cmake --build build \
-                        && build/blockyblocks
+                        set -e
+                        cmake -G Ninja -B build
+                        cmake --build build
+                        build/blockyblocks
                     '')
                     (writeShellScriptBin "release" ''
-                        cmake -G Ninja -B build/release \
-                            -DCMAKE_BUILD_TYPE=Release \
-                        && cmake --build build/release \
-                        && build/release/blockyblocks
+                        set -e
+                        cmake -G Ninja -B build/release -DCMAKE_BUILD_TYPE=Release
+                        cmake --build build/release
+                        build/release/blockyblocks
                     '')
                     (writeShellScriptBin "san" ''
+                        set -e
                         cmake -G Ninja -B build/san \
                             -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
-                            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
-                        && cmake --build build/san \
-                        && build/san/blockyblocks
+                            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+                        cmake --build build/san
+                        build/san/blockyblocks
                     '')
                 ];
 

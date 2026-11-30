@@ -12,7 +12,6 @@ To build:
 - CMake 3.20 or newer
 - Ninja (or Make)
 - SDL3 development package
-- Optional: `ccache` and the `mold` linker for faster builds.
 
 ## Building
 
@@ -58,10 +57,10 @@ Building requires Visual Studio 2022 (or the Build Tools) with the
 "Desktop development with C++" workload, which provides `cl.exe`, `cmake`
 and `ninja`.
 
-**Open the Visual Studio x64 developer shell before compiling** — without
-it, `cl.exe`, `cmake` and `ninja` are not on `PATH`. Either launch the
-"x64 Native Tools Command Prompt for VS 2022" from the Start menu, or start one
-from a Command Prompt or PowerShell
+**Open the Visual Studio x64 developer shell before compiling** — without it,
+`cl.exe`, `cmake` and `ninja` are not on `PATH`. Either launch "x64 Native Tools
+Command Prompt for VS 2022" from the Start menu, or start one from a Command
+Prompt or PowerShell
 
 ```
 Command Prompt:
@@ -72,13 +71,13 @@ PowerShell:
 
 Then configure and build:
 
-For a release build, use `-DCMAKE_BUILD_TYPE=Release`.
-
 ```bat
 cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 build\blockyblocks.exe
 ```
+
+For a release build, use `-DCMAKE_BUILD_TYPE=Release`.
 
 In order to build, SDL3 must be installed. It can easily be installed with the
 following commands (install requires admin privileges):
