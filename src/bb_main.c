@@ -52,40 +52,10 @@ static struct bb_mesh outline = {0};
 static gl_object crosshair_shader = 0;
 static struct bb_mesh crosshair = {0};
 
-static gl_object noise_shader = 0;
-static gl_object noise_tex = 0;
-
 static mat4 proj = {0};
 
 static vec3 player_position = {0.0f, 66.0f, 0.0f};
 static quat player_rotation = {1.0f, 0.0f, 0.0f, 0.0f};
-
-static void bb_generate_noise_tex(void)
-{
-    struct color {
-        u8 r, g, b, a;
-    };
-
-    u32* pixels = malloc(noise_w * noise_h * sizeof(*pixels));
-    for (u32 y = 0; y < noise_h; ++y)
-    {
-        for (u32 x = 0; x < noise_w; ++x)
-        {
-            // stone texture
-            u8 p = (u8)(128.0f + 64.0f * bb_noise_perlin2(42, (vec2){(f32)x / (noise_w / 4.0f), (f32)y / (noise_h / 4.0f)}, 4));
-
-            pixels[y * noise_w + x] = *(u32*)&(struct color){p, p, p, 255};
-        }
-    }
-
-    glGenTextures(1, &noise_tex);
-    glBindTexture(GL_TEXTURE_2D, noise_tex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, noise_w, noise_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-    free(pixels);
-}
 
 static void bb_generate_outline(f32 thickness)
 {
@@ -278,9 +248,6 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
 
     crosshair_shader = bb_shader_load("shaders/crosshair.glsl");
     bb_generate_crosshair(0.06f, 0.0065f);
-
-    noise_shader = bb_shader_load("shaders/noise.glsl");
-    bb_generate_noise_tex();
 
     proj = bb_mat4_identity();
     {
@@ -489,29 +456,6 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 
         glBindVertexArray(crosshair.vertex_array);
         glDrawElements(GL_TRIANGLES, (GLint)crosshair.index_count, GL_UNSIGNED_INT, NULL);
-    }
-
-    {
-        glUseProgram(noise_shader);
-
-        glDisable(GL_CULL_FACE);
-        glDisable(GL_DEPTH_TEST);
-
-        glUniform1i(glGetUniformLocation(noise_shader, "u_tex"), 0);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, noise_tex);
-
-        glUniformMatrix4fv(glGetUniformLocation(noise_shader, "u_proj"), 1, false, (f32*)&proj);
-        glUniformMatrix4fv(glGetUniformLocation(noise_shader, "u_view"), 1, false, (f32*)&view);
-
-        mat4 model = bb_mat4_identity();
-        model.x.x = 2.0f;
-        model.y.y = 2.0f;
-        model.w.y = 66.0f;
-        model.w.z = -2.0f;
-        glUniformMatrix4fv(glGetUniformLocation(noise_shader, "u_model"), 1, false, (f32*)&model);
-
-        glDrawArrays(GL_TRIANGLES, 0, 6);
     }
 
     SDL_GL_SwapWindow(window);

@@ -2,8 +2,6 @@
 
 #include <math.h>
 
-#include "stb_image.h"
-
 struct bb_block* bb_world_get(struct bb_world* world, i32 x, i32 y, i32 z)
 {
     x += (i32)world->width * bb_chunk_width / 2;
@@ -195,22 +193,44 @@ static void bb_chunk_mesh_destroy(struct bb_world* world, usize chunk_x, usize c
 
 static gl_object bb_world_texture_generate(void)
 {
-    int width, height, channels;
-    void* pixels = stbi_load("resources/textures.png", &width, &height, &channels, 4);
-    if (pixels == NULL)
+    struct color {
+        u8 r, g, b, a;
+    };
+
+    u32* pixels = malloc(2 * bb_block_pixels * bb_block_pixels * sizeof(*pixels));
+
+    u32 y = 0;
+
+    // grass texture
+    for (; y < bb_block_pixels; ++y)
     {
-        printf("Could not load \"resources/textures.png\"");
-        width = 1;
-        height = 1;
-        pixels = malloc(sizeof(u32));
-        ((u32*)pixels)[0] = 0xFFFF00FF;
+        for (u32 x = 0; x < bb_block_pixels; ++x)
+        {
+            f32 noise = bb_noise_perlin_fractal2(0, (vec2){(f32)x / (bb_block_pixels / 4.0f), (f32)y / (bb_block_pixels / 4.0f)}, 4, 8);
+            if (noise > 0.05f)
+                noise = 0.05f;
+            if (noise < -0.05f)
+                noise = -0.05f;
+            u8 p = (u8)(192.0f + 64.0f * noise);
+            pixels[y * bb_block_pixels + x] = *(u32*)&(struct color){102 + p / 16, p, 58, 255};
+        }
+    }
+
+    // stone texture
+    for (; y < bb_block_pixels * 2; ++y)
+    {
+        for (u32 x = 0; x < bb_block_pixels; ++x)
+        {
+            u8 p = (u8)(128.0f + 64.0f * bb_noise_perlin_fractal2(1, (vec2){(f32)x / (bb_block_pixels / 2.0f), (f32)y / (bb_block_pixels / 2.0f)}, 2, 2));
+            pixels[y * bb_block_pixels + x] = *(u32*)&(struct color){p, p, p, 255};
+        }
     }
 
     gl_object texture = 0;
 
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, bb_block_pixels, bb_block_pixels * 2, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
@@ -238,10 +258,17 @@ struct bb_world bb_world_create(usize width, usize depth)
                     for (usize x = 0; x < bb_chunk_width; ++x)
                     {
                         enum bb_block_type type = bb_block_air;
-                        if (y < 61)
-                            type = bb_block_stone;
-                        else if (y < 64)
-                            type = bb_block_grass;
+                        if (y < 64)
+                        {
+                            if (world_x < world.width / 2)
+                                type = bb_block_stone;
+                            else
+                                type = bb_block_grass;
+                        }
+                        // if (y < 61)
+                        //     type = bb_block_stone;
+                        // else if (y < 64)
+                        //     type = bb_block_grass;
                         chunk->blocks[y][z][x].type = type;
                     }
                 }

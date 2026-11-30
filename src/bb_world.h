@@ -8,6 +8,8 @@
 #define bb_chunk_width 16
 #define bb_chunk_depth 16
 
+#define bb_block_pixels 8
+
 enum bb_block_type {
     bb_block_air = 0,
     bb_block_grass,

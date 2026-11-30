@@ -602,6 +602,7 @@ f32 bb_noise_perlin_fractal2(u32 seed, vec2 pos, u32 octaves, u32 tiling)
         factor *= 0.5f;
         pos = bb_vec2_mul(pos, 2.0f);
         tiling *= 2;
+        seed += 3304128511;
     }
     return ret;
 }
