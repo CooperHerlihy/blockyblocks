@@ -34,7 +34,7 @@ struct bb_world {
     gl_object textures;
 };
 
-struct bb_world bb_world_create(usize width, usize depth);
+struct bb_world bb_world_create(u32 seed, usize width, usize depth);
 void bb_world_destroy(struct bb_world* world);
 
 // return the block at that position or NULL if there is no block there

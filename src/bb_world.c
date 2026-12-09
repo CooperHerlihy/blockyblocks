@@ -222,7 +222,7 @@ static gl_object bb_world_texture_generate(void)
     return texture;
 }
 
-struct bb_world bb_world_create(usize width, usize depth)
+struct bb_world bb_world_create(u32 seed, usize width, usize depth)
 {
     struct bb_world world = {0};
     world.width = width;
@@ -241,12 +241,23 @@ struct bb_world bb_world_create(usize width, usize depth)
                 {
                     for (usize x = 0; x < bb_chunk_width; ++x)
                     {
-                        enum bb_block_type type = bb_block_air;
-                        if (y < 61)
-                            type = bb_block_stone;
-                        else if (y < 64)
-                            type = bb_block_grass;
-                        chunk->blocks[y][z][x].type = type;
+                        f32 height_noise = bb_noise_perlin2(seed, (vec2){
+                            (f32)world_x + (f32)x / (f32)bb_chunk_width,
+                            (f32)world_z + (f32)z / (f32)bb_chunk_depth}, 0);
+                        i32 base_height = 64;
+                        i32 height = base_height + (i32)(height_noise * 8);
+
+                        if ((i32)y < height - 4)
+                            chunk->blocks[y][z][x].type = bb_block_stone;
+                        else if ((i32)y < height)
+                            chunk->blocks[y][z][x].type = bb_block_grass;
+
+                        if ((i32)y < height && bb_noise_perlin3(seed, (vec3){
+                                (f32)world_x + (f32)x / (f32)bb_chunk_width,
+                                (f32)y / (f32)16,
+                                (f32)world_z + (f32)z / (f32)bb_chunk_depth
+                            }, 0) < -0.2f)
+                            chunk->blocks[y][z][x].type = bb_block_air;
                     }
                 }
             }
@@ -343,7 +354,7 @@ bool bb_world_raycast(struct bb_world* world, struct bb_ray ray, struct bb_world
     f32 y_d = (f32)y_sign / ray.dir.y;
     f32 z_d = (f32)z_sign / ray.dir.z;
 
-    for (usize i = 0; i < 100; ++i)
+    for (usize i = 0; i < 1000; ++i)
     {
         if (x_t < y_t)
         {

@@ -9,6 +9,7 @@
 
 #include <stdio.h>
 #include <stddef.h>
+#include <time.h>
 
 #define noise_w 16
 #define noise_h 16
@@ -241,7 +242,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
     }
 
     block_shader = bb_shader_load("shaders/blocks.glsl");
-    world = bb_world_create(8, 8);
+    world = bb_world_create((u32)time(NULL), 8, 8);
 
     outline_shader = bb_shader_load("shaders/outline.glsl");
     bb_generate_outline(0.015f);
@@ -253,7 +254,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
     {
         int width, height;
         SDL_GetWindowSize(window, &width, &height);
-        proj = bb_mat4_perspective((f32)width / (f32)height, 3.14f / 2.0f, 0.1f, 100.0f);
+        proj = bb_mat4_perspective((f32)width / (f32)height, 3.14f / 2.0f, 0.1f, 1000.0f);
         glViewport(0, 0, width, height);
     }
 
@@ -273,7 +274,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event* event)
     case SDL_EVENT_WINDOW_RESIZED:
         window_width = (u32)event->window.data1;
         window_height = (u32)event->window.data2;
-        proj = bb_mat4_perspective((f32)window_width / (f32)window_height, 3.14f / 2.0f, 0.1f, 100.0f);
+        proj = bb_mat4_perspective((f32)window_width / (f32)window_height, 3.14f / 2.0f, 0.1f, 1000.0f);
         glViewport(0, 0, (GLint)window_width, (GLint)window_height);
         break;
     case SDL_EVENT_MOUSE_MOTION:
