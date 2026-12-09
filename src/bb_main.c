@@ -401,7 +401,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
         }
     }
 
-    glClearColor(0.3f, 0.5f, 0.7f, 1.0f);
+    glClearColor(0.35f, 0.4f, 0.65f, 1.0f);
     glClearDepth(1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
