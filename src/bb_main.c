@@ -397,7 +397,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
         struct bb_block* block = bb_world_get(&world, x, y, z);
         if (block != NULL)
         {
-            block->type = bb_block_grass;
+            block->type = bb_block_wood;
             bb_world_update(&world, x, y, z);
         }
     }

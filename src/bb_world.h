@@ -12,6 +12,7 @@ enum bb_block_type {
     bb_block_air = 0,
     bb_block_grass,
     bb_block_stone,
+    bb_block_wood,
     bb_block_count,
 };
 
