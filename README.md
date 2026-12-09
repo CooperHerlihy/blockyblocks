@@ -40,6 +40,19 @@ cmake --build build
 
 For a release build, use `-DCMAKE_BUILD_TYPE=Release`.
 
+If SDL3 is not available in the package manager, it can be manually compiled and
+installed with: 
+
+```sh
+git clone https://github.com/libsdl-org/SDL --recursive
+cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+sudo cmake --install build
+```
+
+However, SDL3's dependencies must be installed. For more information, see the
+[SDL3 wiki](https://wiki.libsdl.org/SDL3/README-linux)
+
 #### NixOS
 
 A flake is provided with all dependencies and build scripts. Enter the
