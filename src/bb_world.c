@@ -235,6 +235,8 @@ struct bb_world bb_world_create(u32 seed, usize width, usize depth)
         for (usize world_x = 0; world_x < world.width; ++world_x)
         {
             struct bb_chunk* chunk = &world.chunk_data[world_z * world.width + world_x];
+            memset(chunk->blocks, 0, sizeof(chunk->blocks));
+
             for (usize y = 0; y < bb_chunk_height; ++y)
             {
                 for (usize z = 0; z < bb_chunk_depth; ++z)
@@ -256,7 +258,7 @@ struct bb_world bb_world_create(u32 seed, usize width, usize depth)
                                 (f32)world_x + (f32)x / (f32)bb_chunk_width,
                                 (f32)y / (f32)16,
                                 (f32)world_z + (f32)z / (f32)bb_chunk_depth
-                            }, 0) < -0.2f)
+                            }, 0) < -0.25f)
                             chunk->blocks[y][z][x].type = bb_block_air;
                     }
                 }

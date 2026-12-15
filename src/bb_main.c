@@ -242,7 +242,9 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
     }
 
     block_shader = bb_shader_load("shaders/blocks.glsl");
-    world = bb_world_create((u32)time(NULL), 8, 8);
+    u32 seed = (u32)time(NULL);
+    printf("seed: %d\n", seed);
+    world = bb_world_create(seed, 8, 8);
 
     outline_shader = bb_shader_load("shaders/outline.glsl");
     bb_generate_outline(0.015f);
