@@ -2,7 +2,8 @@
 #define BB_WORLD_H
 
 #include "bb.h"
-#include "bb_math.h"
+
+#include "cmath/cmath.h"
 
 #define bb_chunk_height 128
 #define bb_chunk_width 16
@@ -58,6 +59,6 @@ struct bb_world_raycast_hit {
     enum bb_face face;
 };
 
-bool bb_world_raycast(struct bb_world* world, struct bb_ray ray, struct bb_world_raycast_hit* hit);
+bool bb_world_raycast(struct bb_world* world, struct cm_ray ray, struct bb_world_raycast_hit* hit);
 
 #endif // BB_WORLD_H

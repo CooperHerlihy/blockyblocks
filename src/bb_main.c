@@ -3,9 +3,10 @@
 
 #define GLAD_GL_IMPLEMENTATION
 #include "bb.h"
-#include "bb_math.h"
 #include "bb_world.h"
 #include "bb_shader.h"
+
+#include "cmath/cmath.h"
 
 #include <stdio.h>
 #include <stddef.h>
@@ -99,22 +100,22 @@ static void bb_generate_outline(f32 thickness)
 
         for (u32 line = 0; line < 4; ++line)
         {
-            vec3 front = bb_vec3_add(lines[axis * 4 * 2 + line * 2 + 1], dir);
-            vec3 back = bb_vec3_sub(lines[axis * 4 * 2 + line * 2 + 0], dir);
+            vec3 front = cm_vec3_add(lines[axis * 4 * 2 + line * 2 + 1], dir);
+            vec3 back = cm_vec3_sub(lines[axis * 4 * 2 + line * 2 + 0], dir);
 
-            vec3 front_top = bb_vec3_add(front, norm);
-            vec3 front_bottom = bb_vec3_sub(front, norm);
-            vec3 back_top = bb_vec3_add(back, norm);
-            vec3 back_bottom = bb_vec3_sub(back, norm);
+            vec3 front_top = cm_vec3_add(front, norm);
+            vec3 front_bottom = cm_vec3_sub(front, norm);
+            vec3 back_top = cm_vec3_add(back, norm);
+            vec3 back_bottom = cm_vec3_sub(back, norm);
 
-            vertices[vpos + 0] = bb_vec3_add(front_top, tan);
-            vertices[vpos + 1] = bb_vec3_sub(front_top, tan);
-            vertices[vpos + 2] = bb_vec3_add(front_bottom, tan);
-            vertices[vpos + 3] = bb_vec3_sub(front_bottom, tan);
-            vertices[vpos + 4] = bb_vec3_add(back_top, tan);
-            vertices[vpos + 5] = bb_vec3_sub(back_top, tan);
-            vertices[vpos + 6] = bb_vec3_add(back_bottom, tan);
-            vertices[vpos + 7] = bb_vec3_sub(back_bottom, tan);
+            vertices[vpos + 0] = cm_vec3_add(front_top, tan);
+            vertices[vpos + 1] = cm_vec3_sub(front_top, tan);
+            vertices[vpos + 2] = cm_vec3_add(front_bottom, tan);
+            vertices[vpos + 3] = cm_vec3_sub(front_bottom, tan);
+            vertices[vpos + 4] = cm_vec3_add(back_top, tan);
+            vertices[vpos + 5] = cm_vec3_sub(back_top, tan);
+            vertices[vpos + 6] = cm_vec3_add(back_bottom, tan);
+            vertices[vpos + 7] = cm_vec3_sub(back_bottom, tan);
 
             // top
             indices[ipos +  0] = (u32)vpos + 0;
@@ -252,11 +253,11 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
     crosshair_shader = bb_shader_load("shaders/crosshair.glsl");
     bb_generate_crosshair(0.06f, 0.0065f);
 
-    proj = bb_mat4_identity();
+    proj = cm_mat4_identity();
     {
         int width, height;
         SDL_GetWindowSize(window, &width, &height);
-        proj = bb_mat4_perspective((f32)width / (f32)height, 3.14f / 2.0f, 0.1f, 1000.0f);
+        proj = cm_mat4_perspective((f32)width / (f32)height, 3.14f / 2.0f, 0.1f, 1000.0f);
         glViewport(0, 0, width, height);
     }
 
@@ -276,7 +277,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event* event)
     case SDL_EVENT_WINDOW_RESIZED:
         window_width = (u32)event->window.data1;
         window_height = (u32)event->window.data2;
-        proj = bb_mat4_perspective((f32)window_width / (f32)window_height, 3.14f / 2.0f, 0.1f, 1000.0f);
+        proj = cm_mat4_perspective((f32)window_width / (f32)window_height, 3.14f / 2.0f, 0.1f, 1000.0f);
         glViewport(0, 0, (GLint)window_width, (GLint)window_height);
         break;
     case SDL_EVENT_MOUSE_MOTION:
@@ -349,9 +350,9 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     if (mouse_delta.x != 0.0f || mouse_delta.y != 0.0f)
     {
         f32 speed = 0.003f;
-        quat rot_x = bb_quat_from_axis_angle((vec3){0.0f, -1.0f, 0.0f}, mouse_delta.x * speed);
-        quat rot_y = bb_quat_from_axis_angle((vec3){-1.0f, 0.0f, 0.0f}, mouse_delta.y * speed);
-        player_rotation = bb_quat_mul(rot_x, bb_quat_mul(player_rotation, rot_y));
+        quat rot_x = cm_quat_from_axis_angle((vec3){0.0f, -1.0f, 0.0f}, mouse_delta.x * speed);
+        quat rot_y = cm_quat_from_axis_angle((vec3){-1.0f, 0.0f, 0.0f}, mouse_delta.y * speed);
+        player_rotation = cm_quat_mul(rot_x, cm_quat_mul(player_rotation, rot_y));
     }
 
     vec3 movement = {0};
@@ -361,15 +362,15 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 
     if (movement.x != 0.0f || movement.y != 0.0f || movement.z != 0.0f)
     {
-        vec3 rotated = bb_quat_rotate_vec3(player_rotation, (vec3){movement.x, 0.0f, movement.z});
-        vec3 dir = bb_vec3_normalize((vec3){rotated.x, movement.y, rotated.z});
-        vec3 delta = bb_vec3_mul(dir, 10.0f * delta_time);
-        player_position = bb_vec3_add(player_position, delta);
+        vec3 rotated = cm_quat_rotate_vec3(player_rotation, (vec3){movement.x, 0.0f, movement.z});
+        vec3 dir = cm_vec3_normalize((vec3){rotated.x, movement.y, rotated.z});
+        vec3 delta = cm_vec3_mul(dir, 10.0f * delta_time);
+        player_position = cm_vec3_add(player_position, delta);
     }
 
-    vec3 dir = bb_quat_rotate_vec3(player_rotation, (vec3){0.0f, 0.0f, -1.0f});
+    vec3 dir = cm_quat_rotate_vec3(player_rotation, (vec3){0.0f, 0.0f, -1.0f});
     struct bb_world_raycast_hit cast;
-    bool facing_block = bb_world_raycast(&world, (struct bb_ray){player_position, dir}, &cast);
+    bool facing_block = bb_world_raycast(&world, (struct cm_ray){player_position, dir}, &cast);
 
     if (button_pressed[bb_button_primary] && facing_block)
     {
@@ -408,7 +409,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     glClearDepth(1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    mat4 view = bb_mat4_view(player_position, player_rotation);
+    mat4 view = cm_mat4_view(player_position, player_rotation);
 
     glUseProgram(block_shader);
 
@@ -426,7 +427,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
     {
         for (usize world_x = 0; world_x < world.width; ++world_x)
         {
-            mat4 model = bb_mat4_identity();
+            mat4 model = cm_mat4_identity();
             glUniformMatrix4fv(glGetUniformLocation(block_shader, "u_model"), 1, false, (f32*)&model);
 
             struct bb_mesh* chunk_mesh = &world.chunk_meshes[world_z * world.width + world_x];
@@ -443,7 +444,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
         glUniformMatrix4fv(glGetUniformLocation(outline_shader, "u_proj"), 1, false, (f32*)&proj);
         glUniformMatrix4fv(glGetUniformLocation(outline_shader, "u_view"), 1, false, (f32*)&view);
 
-        mat4 model = bb_mat4_identity();
+        mat4 model = cm_mat4_identity();
         model.w = (vec4){(f32)cast.x, (f32)cast.y, (f32)cast.z, 1.0f};
         glUniformMatrix4fv(glGetUniformLocation(outline_shader, "u_model"), 1, false, (f32*)&model);
 

@@ -123,10 +123,10 @@ static void bb_chunk_mesh_add_block(struct bb_chunk_mesh_data* mesh, struct bb_w
             }
 
             const vec2* uvs = texture_uvs[b->type];
-            mesh->vertices[mesh->vertex_count + 0] = (struct bb_chunk_vertex){bb_vec3_add(pos, faces[face][0]), uvs[0]};
-            mesh->vertices[mesh->vertex_count + 1] = (struct bb_chunk_vertex){bb_vec3_add(pos, faces[face][1]), uvs[1]};
-            mesh->vertices[mesh->vertex_count + 2] = (struct bb_chunk_vertex){bb_vec3_add(pos, faces[face][2]), uvs[2]};
-            mesh->vertices[mesh->vertex_count + 3] = (struct bb_chunk_vertex){bb_vec3_add(pos, faces[face][3]), uvs[3]};
+            mesh->vertices[mesh->vertex_count + 0] = (struct bb_chunk_vertex){cm_vec3_add(pos, faces[face][0]), uvs[0]};
+            mesh->vertices[mesh->vertex_count + 1] = (struct bb_chunk_vertex){cm_vec3_add(pos, faces[face][1]), uvs[1]};
+            mesh->vertices[mesh->vertex_count + 2] = (struct bb_chunk_vertex){cm_vec3_add(pos, faces[face][2]), uvs[2]};
+            mesh->vertices[mesh->vertex_count + 3] = (struct bb_chunk_vertex){cm_vec3_add(pos, faces[face][3]), uvs[3]};
 
             mesh->indices[mesh->index_count + 0] = (u32)mesh->vertex_count + 0;
             mesh->indices[mesh->index_count + 1] = (u32)mesh->vertex_count + 1;
@@ -243,7 +243,7 @@ struct bb_world bb_world_create(u32 seed, usize width, usize depth)
                 {
                     for (usize x = 0; x < bb_chunk_width; ++x)
                     {
-                        f32 height_noise = bb_noise_perlin2(seed, (vec2){
+                        f32 height_noise = cm_noise_perlin2(seed, (vec2){
                             (f32)world_x + (f32)x / (f32)bb_chunk_width,
                             (f32)world_z + (f32)z / (f32)bb_chunk_depth}, 0);
                         i32 base_height = 64;
@@ -254,7 +254,7 @@ struct bb_world bb_world_create(u32 seed, usize width, usize depth)
                         else if ((i32)y < height)
                             chunk->blocks[y][z][x].type = bb_block_grass;
 
-                        if ((i32)y < height && bb_noise_perlin3(seed, (vec3){
+                        if ((i32)y < height && cm_noise_perlin3(seed, (vec3){
                                 (f32)world_x + (f32)x / (f32)bb_chunk_width,
                                 (f32)y / (f32)16,
                                 (f32)world_z + (f32)z / (f32)bb_chunk_depth
@@ -328,7 +328,7 @@ void bb_world_update(struct bb_world* world, i32 x, i32 y, i32 z)
         bb_chunk_mesh_generate(world, chunk_x, chunk_z + 1);
 }
 
-bool bb_world_raycast(struct bb_world* world, struct bb_ray ray, struct bb_world_raycast_hit* cast)
+bool bb_world_raycast(struct bb_world* world, struct cm_ray ray, struct bb_world_raycast_hit* cast)
 {
     i32 x = (i32)floorf(ray.pos.x);
     i32 y = (i32)floorf(ray.pos.y);
